@@ -1,0 +1,13 @@
+{$layout}
+
+<first-menu>
+    <menu-item href="/finance">财务中心</menu-item>
+</first-menu>
+
+<warning-message v-if="!billingEnabled">当前 `commercial.features.billing` 已关闭，财务相关功能不会对外开放。</warning-message>
+
+<div class="ui segment">
+    <h4>当前进度</h4>
+    <p>本轮已接通套餐定义、用户套餐和用户计费基础接口，管理端财务模块入口已经恢复。</p>
+    <p>账户、账单、订单与流量包扣减链路会继续在后续轮次补齐。</p>
+</div>

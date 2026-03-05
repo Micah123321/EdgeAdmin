@@ -1,0 +1,43 @@
+{$layout}
+
+<first-menu>
+    <menu-item href="/plans">套餐定义</menu-item>
+</first-menu>
+
+<p class="comment">当前页面使用社区版补齐后的 `PlanService` 数据源，优先提供套餐定义浏览能力。</p>
+
+<table class="ui table selectable celled" v-if="plans.length > 0">
+    <thead>
+        <tr>
+            <th>名称</th>
+            <th>简介</th>
+            <th>计费方式</th>
+            <th>月付</th>
+            <th>季付</th>
+            <th>年付</th>
+            <th>网站数</th>
+            <th>总域名数</th>
+            <th class="center">状态</th>
+        </tr>
+    </thead>
+    <tr v-for="plan in plans">
+        <td>{{plan.name}}</td>
+        <td>
+            <span v-if="plan.description.length > 0">{{plan.description}}</span>
+            <span v-else class="disabled">-</span>
+        </td>
+        <td>{{plan.priceType}}</td>
+        <td>{{plan.monthlyPrice}}</td>
+        <td>{{plan.seasonalPrice}}</td>
+        <td>{{plan.yearlyPrice}}</td>
+        <td>{{plan.totalServers}}</td>
+        <td>{{plan.totalServerNames}}</td>
+        <td class="center">
+            <label-on :v-is-on="plan.isOn"></label-on>
+        </td>
+    </tr>
+</table>
+
+<p class="comment" v-if="plans.length == 0">暂时还没有套餐定义。</p>
+
+<div class="page" v-html="page"></div>

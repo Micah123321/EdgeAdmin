@@ -13,7 +13,9 @@ const (
 	EncryptMethod = "aes-256-cfb"
 
 	CookieSID      = "geadsid"
+	CookieUserSID  = "geusersid"
 	SessionAdminId = "adminId"
+	SessionUserId  = "userId"
 
 	SystemdServiceName = "edge-admin"
 	UpdatesURL         = "https://goedge.cn/api/boot/versions?os=${os}&arch=${arch}&version=${version}"

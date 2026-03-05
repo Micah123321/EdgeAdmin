@@ -305,6 +305,13 @@ func (this *userMustAuth) BeforeAction(actionPtr actions.ActionWrapper, paramNam
 	action.Data["teaIsPlus"] = teaconst.IsPlus
 	action.Data["teaDemoEnabled"] = teaconst.IsDemoMode
 	action.Data["teaShowFinance"] = configloaders.ShowFinance()
+	action.Data["teaCommercialUserPortal"] = configloaders.ShowUserPortal()
+	action.Data["teaCommercialRegistration"] = configloaders.ShowRegistration()
+	action.Data["teaCommercialServiceManagement"] = configloaders.ShowUserServiceManagement()
+	action.Data["teaCommercialPlans"] = configloaders.ShowPlans()
+	action.Data["teaCommercialBilling"] = configloaders.ShowFinance()
+	action.Data["teaCommercialIdentity"] = configloaders.ShowIdentity()
+	action.Data["teaCommercialMessages"] = configloaders.ShowMessages()
 	if !action.Data.Has("teaSubMenu") {
 		action.Data["teaSubMenu"] = ""
 	}
@@ -348,6 +355,9 @@ func (this *userMustAuth) modules(langCode string, actionPtr actions.ActionWrapp
 	var result = []maps.Map{}
 	for _, m := range FindAllMenuMaps(langCode, nodeLogsType, countUnreadNodeLogs, countUnreadIPItems) {
 		if m.GetString("code") == "finance" && !configloaders.ShowFinance() {
+			continue
+		}
+		if m.GetString("code") == "plans" && !configloaders.ShowPlans() {
 			continue
 		}
 

@@ -66,6 +66,10 @@ func UpdateAdminUIConfig(uiConfig *systemconfigs.AdminUIConfig) error {
 
 // ShowFinance 是否显示财务信息
 func ShowFinance() bool {
+	if !FeatureEnabled(systemconfigs.CommercialFeatureBilling) {
+		return false
+	}
+
 	config, _ := LoadAdminUIConfig()
 	if config != nil && !config.ShowFinance {
 		return false

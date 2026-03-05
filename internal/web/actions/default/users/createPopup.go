@@ -2,7 +2,7 @@ package users
 
 import (
 	"encoding/json"
-	teaconst "github.com/TeaOSLab/EdgeAdmin/internal/const"
+	"github.com/TeaOSLab/EdgeAdmin/internal/configloaders"
 	"github.com/TeaOSLab/EdgeAdmin/internal/utils/numberutils"
 	"github.com/TeaOSLab/EdgeAdmin/internal/web/actions/actionutils"
 	"github.com/TeaOSLab/EdgeCommon/pkg/langs/codes"
@@ -112,7 +112,7 @@ func (this *CreatePopupAction) RunPost(params struct {
 	userId = createResp.UserId
 
 	// 功能
-	if teaconst.IsPlus {
+	if configloaders.ShowUserPortal() {
 		if params.FeaturesType == "default" {
 			resp, err := this.RPC().SysSettingRPC().ReadSysSetting(this.AdminContext(), &pb.ReadSysSettingRequest{Code: systemconfigs.SettingCodeUserRegisterConfig})
 			if err != nil {

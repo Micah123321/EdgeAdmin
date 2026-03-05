@@ -151,6 +151,18 @@ func FindAllMenuMaps(langCode string, nodeLogsType string, countUnreadNodeLogs i
 			},
 		},
 		{
+			"code":   "finance",
+			"module": configloaders.AdminModuleCodeFinance,
+			"name":   langs.Message(langCode, codes.AdminMenu_Finance),
+			"icon":   "yen sign",
+		},
+		{
+			"code":   "plans",
+			"module": configloaders.AdminModuleCodePlan,
+			"name":   langs.Message(langCode, codes.AdminMenu_Plans),
+			"icon":   "gift",
+		},
+		{
 			"code":     "admins",
 			"module":   configloaders.AdminModuleCodeAdmin,
 			"name":     langs.Message(langCode, codes.AdminMenu_Admins),

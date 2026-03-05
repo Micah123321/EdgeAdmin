@@ -377,6 +377,14 @@ func (this *RPCClient) UserIdentityRPC() pb.UserIdentityServiceClient {
 	return pb.NewUserIdentityServiceClient(this.pickConn())
 }
 
+func (this *RPCClient) PlanRPC() pb.PlanServiceClient {
+	return pb.NewPlanServiceClient(this.pickConn())
+}
+
+func (this *RPCClient) UserPlanRPC() pb.UserPlanServiceClient {
+	return pb.NewUserPlanServiceClient(this.pickConn())
+}
+
 func (this *RPCClient) LoginRPC() pb.LoginServiceClient {
 	return pb.NewLoginServiceClient(this.pickConn())
 }
@@ -431,11 +439,19 @@ func (this *RPCClient) TrafficDailyStatRPC() pb.TrafficDailyStatServiceClient {
 
 // Context 构造Admin上下文
 func (this *RPCClient) Context(adminId int64) context.Context {
+	return this.contextWithType("admin", adminId)
+}
+
+func (this *RPCClient) UserContext(userId int64) context.Context {
+	return this.contextWithType("user", userId)
+}
+
+func (this *RPCClient) contextWithType(userType string, userId int64) context.Context {
 	var ctx = context.Background()
 	var m = maps.Map{
 		"timestamp": time.Now().Unix(),
-		"type":      "admin",
-		"userId":    adminId,
+		"type":      userType,
+		"userId":    userId,
 	}
 	method, err := encrypt.NewMethodInstance(teaconst.EncryptMethod, this.apiConfig.Secret, this.apiConfig.NodeId)
 	if err != nil {
@@ -454,25 +470,7 @@ func (this *RPCClient) Context(adminId int64) context.Context {
 
 // APIContext 构造API上下文
 func (this *RPCClient) APIContext(apiNodeId int64) context.Context {
-	var ctx = context.Background()
-	var m = maps.Map{
-		"timestamp": time.Now().Unix(),
-		"type":      "api",
-		"userId":    apiNodeId,
-	}
-	method, err := encrypt.NewMethodInstance(teaconst.EncryptMethod, this.apiConfig.Secret, this.apiConfig.NodeId)
-	if err != nil {
-		utils.PrintError(err)
-		return context.Background()
-	}
-	data, err := method.Encrypt(m.AsJSON())
-	if err != nil {
-		utils.PrintError(err)
-		return context.Background()
-	}
-	var token = base64.StdEncoding.EncodeToString(data)
-	ctx = metadata.AppendToOutgoingContext(ctx, "nodeId", this.apiConfig.NodeId, "token", token)
-	return ctx
+	return this.contextWithType("api", apiNodeId)
 }
 
 // UpdateConfig 修改配置

@@ -227,13 +227,6 @@ func AllModuleMaps(langCode string) []maps.Map {
 			"url":  "/dns",
 		},
 	}
-	if teaconst.IsPlus {
-		m = append(m, maps.Map{
-			"name": langs.Message(langCode, codes.AdminMenu_NS),
-			"code": AdminModuleCodeNS,
-			"url":  "/ns",
-		})
-	}
 	m = append(m, []maps.Map{
 		{
 			"name": langs.Message(langCode, codes.AdminMenu_Users),
@@ -252,17 +245,12 @@ func AllModuleMaps(langCode string) []maps.Map {
 		},
 	}...)
 
-	if teaconst.IsPlus {
+	if ShowPlans() {
 		m = append(m, []maps.Map{
 			{
 				"name": langs.Message(langCode, codes.AdminMenu_Plans),
 				"code": AdminModuleCodePlan,
 				"url":  "/plans",
-			},
-			{
-				"name": langs.Message(langCode, codes.AdminMenu_Tickets),
-				"code": AdminModuleCodeTicket,
-				"url":  "/tickets",
 			},
 		}...)
 	}
