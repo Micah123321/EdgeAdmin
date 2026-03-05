@@ -47,31 +47,31 @@ function build() {
 
 	cd "$ROOT""/../../EdgeAPI/build" || exit
 	echo "=============================="
-	./build.sh "$OS" "$ARCH" $TAG
+	./build.sh "$OS" "$ARCH" "$TAG"
 	echo "=============================="
 	cd - || exit
 
-    # generate files
-    echo "generating files ..."
-	env CGO_ENABLED=0 go run -tags $TAG "$ROOT"/../cmd/edge-admin/main.go generate
+	# generate files
+	echo "generating files ..."
+	env CGO_ENABLED=0 go run -tags "$TAG" "$ROOT"/../cmd/edge-admin/main.go generate
 	if [ "$(which uglifyjs)" ]; then
-    	echo "compress to component.js ..."
-    	uglifyjs --compress --mangle -- "${JS_ROOT}"/components.src.js > "${JS_ROOT}"/components.js
-    	uglifyjs --compress --mangle -- "${JS_ROOT}"/utils.js > "${JS_ROOT}"/utils.min.js
-    else
-    	echo "copy to component.js ..."
-    	cp "${JS_ROOT}"/components.src.js "${JS_ROOT}"/components.js
-    	cp "${JS_ROOT}"/utils.js "${JS_ROOT}"/utils.min.js
-    fi
+		echo "compress to component.js ..."
+		uglifyjs --compress --mangle -- "${JS_ROOT}"/components.src.js > "${JS_ROOT}"/components.js
+		uglifyjs --compress --mangle -- "${JS_ROOT}"/utils.js > "${JS_ROOT}"/utils.min.js
+	else
+		echo "copy to component.js ..."
+		cp "${JS_ROOT}"/components.src.js "${JS_ROOT}"/components.js
+		cp "${JS_ROOT}"/utils.js "${JS_ROOT}"/utils.min.js
+	fi
 
 	# create dir & copy files
 	echo "copying ..."
-	if [ ! -d "$DIST" ]; then
-		mkdir "$DIST"
-		mkdir "$DIST"/bin
-		mkdir "$DIST"/configs
-		mkdir "$DIST"/logs
+	if [ -d "$DIST" ]; then
+		rm -rf "$DIST"
 	fi
+	mkdir -p "$DIST"/bin
+	mkdir -p "$DIST"/configs
+	mkdir -p "$DIST"/logs
 
 	cp -R "$ROOT"/../web "$DIST"/
 	rm -f "$DIST"/web/tmp/*
@@ -85,10 +85,9 @@ function build() {
 		exts=("html" "js" "css")
 		for ext in "${exts[@]}"; do
 			pattern="*_plus."${ext}
-			find "$DIST"/web/views -type f -name "$pattern" | \
-				while read filename; do
-					mv "${filename}" "${filename/_plus."${ext}"/."${ext}"}"
-				done
+			find "$DIST"/web/views -type f -name "$pattern" | while read -r filename; do
+				mv "${filename}" "${filename/_plus."${ext}"/."${ext}"}"
+			done
 		done
 	fi
 
@@ -103,12 +102,12 @@ function build() {
 	GCC_DIR=""
 	CC_PATH=""
 	CXX_PATH=""
-	if [ "${ARCH}" == "amd64" ]; then
+	if [ "${ARCH}" = "amd64" ]; then
 		GCC_DIR="/usr/local/gcc/x86_64-unknown-linux-gnu/bin"
 		CC_PATH="x86_64-unknown-linux-gnu-gcc"
 		CXX_PATH="x86_64-unknown-linux-gnu-g++"
 	fi
-	if [ "${ARCH}" == "arm64" ]; then
+	if [ "${ARCH}" = "arm64" ]; then
 		GCC_DIR="/usr/local/gcc/aarch64-unknown-linux-gnu/bin"
 		CC_PATH="aarch64-unknown-linux-gnu-gcc"
 		CXX_PATH="aarch64-unknown-linux-gnu-g++"
@@ -123,7 +122,7 @@ function build() {
 			CGO_ENABLED=1 \
 			GOOS="$OS" GOARCH="$ARCH" go build -trimpath -tags "${TAG} gcc" -ldflags="-linkmode external -extldflags -static -s -w" -o "$DIST"/bin/${NAME} "$ROOT"/../cmd/edge-admin/main.go
 	else
-		GOOS="$OS" GOARCH="$ARCH" go build -trimpath -tags $TAG -ldflags="-s -w" -o "$DIST"/bin/${NAME} "$ROOT"/../cmd/edge-admin/main.go
+		GOOS="$OS" GOARCH="$ARCH" go build -trimpath -tags "$TAG" -ldflags="-s -w" -o "$DIST"/bin/${NAME} "$ROOT"/../cmd/edge-admin/main.go
 	fi
 	if [ ! -f "${DIST}/bin/${NAME}" ]; then
 		echo "build '${NAME}' failed!"
